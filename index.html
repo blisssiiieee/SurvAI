@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title> SurvAI - Academic Survey Management System</title>
+  <meta name="description" content="Design, distribute, and analyze academic evaluations at the University of Nueva Caceres. Harness built-in sentiment analytics, dynamic SVG reports, and streaming AI survey creation.">
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+  
+  <!-- Remix Icons CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  
+  <!-- Ambient background glow elements -->
+  <div class="bg-ambient-light light-1"></div>
+  <div class="bg-ambient-light light-2"></div>
+
+  <!-- Login Screen Portal -->
+  <div id="login-container" class="login-screen-wrapper" style="display: none;">
+    <div class="login-split-layout">
+
+      <!-- LEFT: Branding Panel -->
+      <div class="login-brand-panel">
+        <div class="login-brand-glow"></div>
+        <div class="login-brand-content">
+          <div class="login-brand-logo">
+            <img src="logo.jpg" alt="SurvAI Logo" style="width: 56px; height: 56px; object-fit: contain; border-radius: 14px;">
+            <span class="login-brand-name">SurvAI</span>
+          </div>
+          <div class="login-brand-tagline">
+            <h2>Academic Survey<br>Intelligence Platform</h2>
+            <p>Design, distribute, and analyze institutional evaluations powered by built-in AI — all in one portal.</p>
+          </div>
+          <div class="login-feature-list">
+            <div class="login-feature-item">
+              <div class="login-feature-icon"><i class="ri-sparkles-line"></i></div>
+              <div>
+                <strong>AI Survey Generator</strong>
+                <span>Auto-generate questions from course objectives</span>
+              </div>
+            </div>
+            <div class="login-feature-item">
+              <div class="login-feature-icon"><i class="ri-bar-chart-2-line"></i></div>
+              <div>
+                <strong>Live Analytics</strong>
+                <span>Real-time sentiment & response breakdowns</span>
+              </div>
+            </div>
+            <div class="login-feature-item">
+              <div class="login-feature-icon"><i class="ri-shield-keyhole-line"></i></div>
+              <div>
+                <strong>UNC Secured Portal</strong>
+                <span>Restricted to authorized institutional personnel</span>
+              </div>
+            </div>
+          </div>
+          <div class="login-brand-footer">
+            <span>University of Nueva Caceres &bull; AY 2025–2026</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Form Panel -->
+      <div class="login-form-panel">
+        <div class="login-form-card">
+          <div class="login-form-header">
+            <h3>Welcome back</h3>
+            <p>Sign in to your SurvAI account to continue</p>
+          </div>
+
+          <!-- Error Alert -->
+          <div class="login-error-alert" id="login-error-alert" style="display:none;">
+            <i class="ri-error-warning-line"></i>
+            <span id="login-error-msg">Invalid credentials. Please try again.</span>
+          </div>
+
+          <form id="login-form" onsubmit="event.preventDefault(); handleLogin();">
+            <div class="login-field-group">
+              <label for="login-email">Institutional Email</label>
+              <div class="login-input-wrap">
+                <i class="ri-mail-line login-input-icon"></i>
+                <input type="email" id="login-email" class="login-input" placeholder="name@unc.edu" required value="bless.diaz@unc.edu" autocomplete="email">
+              </div>
+            </div>
+
+            <div class="login-field-group">
+              <div class="login-label-row">
+                <label for="login-password">Password</label>
+              </div>
+              <div class="login-input-wrap">
+                <i class="ri-lock-line login-input-icon"></i>
+                <input type="password" id="login-password" class="login-input" placeholder="Enter your password" required value="survai2026" autocomplete="current-password">
+                <button type="button" class="login-pw-toggle" id="login-pw-toggle" onclick="toggleLoginPassword()" tabindex="-1" title="Show/hide password">
+                  <i class="ri-eye-line" id="login-pw-icon"></i>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="login-submit-btn" id="login-submit-btn">
+              <span id="login-btn-text">Sign In</span>
+              <i class="ri-login-box-line" id="login-btn-icon"></i>
+              <span class="login-spinner" id="login-spinner" style="display:none;"></span>
+            </button>
+          </form>
+
+          <div class="login-form-footer">
+            <i class="ri-lock-2-line"></i>
+            <span>Restricted to Authorized UNC Personnel</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="app-container">
+    
+    <!-- Mobile sidebar overlay -->
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeMobileSidebar()"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="app-sidebar" role="navigation" aria-label="Main navigation">
+      <div class="logo-container">
+        <img src="logo.jpg" alt="SurvAI Logo" style="width: 36px; height: 36px; object-fit: contain; border-radius: var(--radius-sm); flex-shrink:0;">
+        <span class="logo-text" style="font-size: 1.55rem; letter-spacing: -0.02em;">SurvAI</span>
+      </div>
+      
+      <ul class="nav-menu">
+        <li class="nav-item active">
+          <a data-target="dashboard">
+            <i class="ri-dashboard-line"></i>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a data-target="surveys">
+            <i class="ri-list-check-3"></i>
+            <span>My Surveys</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a data-target="create-survey">
+            <i class="ri-add-box-line"></i>
+            <span>Create Survey</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a data-target="analytics">
+            <i class="ri-bar-chart-2-line"></i>
+            <span>Analytics</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a data-target="responses">
+            <i class="ri-inbox-line"></i>
+            <span>Responses</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a data-target="settings">
+            <i class="ri-settings-4-line"></i>
+            <span>Settings</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="user-profile-wrapper" style="display:flex; align-items:center; gap:0.5rem; width:100%;">
+          <div class="user-profile" style="flex:1; display:flex; align-items:center; gap:0.75rem; padding:0.5rem; border-radius:var(--radius-md); background-color:var(--bg-secondary); overflow:hidden;">
+            <div class="user-avatar" id="sidebar-user-avatar" style="width: 36px; height: 36px; border-radius: var(--radius-full); background: var(--grad-primary); color: white; display: flex; align-items: center; justify-content: center; font-weight: 600; flex-shrink:0;">BD</div>
+            <div class="user-info" style="display: flex; flex-direction: column; overflow: hidden;">
+              <span class="user-name" id="sidebar-user-name" style="font-size: 0.85rem; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;">Bless Diaz</span>
+              <span class="user-role" id="sidebar-user-role" style="font-size: 0.7rem; color: var(--text-muted); white-space: nowrap; text-overflow: ellipsis; overflow: hidden;">UNC Dean of Instruction</span>
+            </div>
+          </div>
+          <button class="btn btn-secondary btn-icon" onclick="handleLogout()" title="Logout" style="border:none; background:rgba(220, 38, 38, 0.1); color:var(--color-danger); flex-shrink:0; width:36px; height:36px;">
+            <i class="ri-logout-box-r-line" style="font-size:1.1rem"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Space -->
+    <main class="main-content" id="main-content" role="main" aria-label="Main content">
+      
+      <!-- Top Action Header -->
+      <header class="top-header">
+        <button class="mobile-menu-btn" id="mobile-menu-btn" onclick="toggleMobileSidebar()" aria-label="Toggle navigation menu">
+          <i class="ri-menu-line"></i>
+        </button>
+        <div class="header-title-area">
+          <h1 id="page-title-heading">Dashboard</h1>
+          <p id="page-title-subtext">University of Nueva Caceres &bull; </p>
+        </div>
+        
+        <div class="header-actions">
+          <!-- Toggle dark/light theme -->
+          <button class="btn btn-secondary btn-icon" id="theme-toggle-btn" onclick="toggleTheme()" title="Toggle Light/Dark Theme">
+            <i class="ri-moon-line"></i>
+          </button>
+          
+          <!-- Quick Database Reset -->
+          <button class="btn btn-secondary btn-icon" onclick="handleResetDatabase()" title="Reset Sample Database" style="color:var(--color-warning)">
+            <i class="ri-refresh-line"></i>
+          </button>
+          
+          <button class="btn btn-primary" onclick="navigateTo('create-survey')">
+            <i class="ri-add-line"></i> Create Survey
+          </button>
+        </div>
+      </header>
+
+      <!-- PAGE: Dashboard Panel -->
+      <section id="dashboard-panel" class="page-panel active-panel" aria-label="Dashboard">
+        
+        <!-- Summary Stats Grid -->
+        <div class="stats-grid">
+          <div class="glass-card stat-card">
+            <div class="stat-icon primary"><i class="ri-survey-line"></i></div>
+            <div class="stat-details">
+              <span class="stat-label">Total Surveys</span>
+              <span class="stat-value" id="stat-total-surveys">0</span>
+            </div>
+          </div>
+          
+          <div class="glass-card stat-card cyan">
+            <div class="stat-icon secondary"><i class="ri-broadcast-line"></i></div>
+            <div class="stat-details">
+              <span class="stat-label">Active Surveys</span>
+              <span class="stat-value" id="stat-active-surveys">0</span>
+            </div>
+          </div>
+          
+          <div class="glass-card stat-card green">
+            <div class="stat-icon success"><i class="ri-question-answer-line"></i></div>
+            <div class="stat-details">
+              <span class="stat-label">Total Responses</span>
+              <span class="stat-value" id="stat-total-responses">0</span>
+            </div>
+          </div>
+          
+          <div class="glass-card stat-card orange">
+            <div class="stat-icon warning"><i class="ri-checkbox-circle-line"></i></div>
+            <div class="stat-details">
+              <span class="stat-label">Completion Rate</span>
+              <span class="stat-value" id="stat-completion-rate">0%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard Layout Grid -->
+        <div class="dashboard-grid">
+          <!-- Left Column -->
+          <div style="display:flex; flex-direction:column; gap:1.5rem">
+            <!-- Timeline Chart Card -->
+            <div class="glass-card">
+              <div class="chart-header">
+                <h3 class="chart-title">Responses Frequency (Weekly)</h3>
+                <span class="status-badge active"><i class="ri-checkbox-blank-circle-fill" style="font-size:6px"></i> Live</span>
+              </div>
+              <div id="dashboard-timeline-container" class="chart-wrapper"></div>
+            </div>
+
+            <!-- Recent Surveys List -->
+            <div class="glass-card">
+              <div class="chart-header">
+                <h3 class="chart-title">Active Surveys</h3>
+                <button class="btn btn-secondary" onclick="navigateTo('surveys')" style="padding:0.4rem 0.8rem; font-size:0.8rem">View All</button>
+              </div>
+              <div class="table-responsive">
+                <table class="survey-table">
+                  <thead>
+                    <tr>
+                      <th>Survey Title</th>
+                      <th>Status</th>
+                      <th>Responses</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashboard-surveys-body">
+                    <!-- Dynamic -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column (Activity Log & Quick Actions) -->
+          <div style="display:flex; flex-direction:column; gap:1.5rem">
+            
+            <!-- Department Leaderboard -->
+            <div class="glass-card">
+              <div class="chart-header" style="margin-bottom:1rem">
+                <h3 class="chart-title">Top Departments</h3>
+              </div>
+              <div id="department-leaderboard-list" class="ranking-list">
+                <!-- Dynamic Leaderboard -->
+              </div>
+            </div>
+
+            <div class="glass-card" style="flex:1">
+              <h3 class="chart-title" style="margin-bottom:1.25rem">System Activities</h3>
+              <div id="recent-activity-list" class="activity-list">
+                <!-- Dynamic -->
+              </div>
+            </div>
+
+            <div class="glass-card" style="background: linear-gradient(135deg, var(--bg-card) 0%, rgba(163,29,29,0.06) 100%)">
+              <h3 class="chart-title" style="margin-bottom:0.5rem"><i class="ri-sparkles-line" style="color:var(--accent-secondary)"></i> AI Academic Assist</h3>
+              <p style="font-size:0.8rem; color:var(--text-secondary); line-height:1.4; margin-bottom:1.25rem">
+                Need to create a feedback form? Describe your course objectives and let AI compile evaluation questions instantly.
+              </p>
+              <button class="btn btn-ai" onclick="navigateTo('create-survey')" style="width:100%">
+                Try AI Generator <i class="ri-arrow-right-line"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- PAGE: Surveys Manager -->
+      <section id="surveys-panel" class="page-panel" aria-label="Survey Management">
+        <div class="glass-card">
+          <div class="list-filter-bar">
+            <!-- Search bar -->
+            <div class="search-bar">
+              <i class="ri-search-line"></i>
+              <input type="text" id="survey-search-input" class="form-control" placeholder="Search surveys...">
+            </div>
+
+            <!-- Filter Pills -->
+            <div class="filter-pills">
+              <span class="filter-pill active" data-filter="all">All</span>
+              <span class="filter-pill" data-filter="active">Active</span>
+              <span class="filter-pill" data-filter="draft">Draft</span>
+              <span class="filter-pill" data-filter="closed">Closed</span>
+            </div>
+          </div>
+
+          <!-- Surveys list table -->
+          <div class="table-responsive">
+            <table class="survey-table">
+              <thead>
+                <tr>
+                  <th>Survey Details</th>
+                  <th>Status</th>
+                  <th>Responses</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="survey-list-table-body">
+                <!-- Dynamic -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE: Create Survey (AI & Manual) -->
+      <section id="create-survey-panel" class="page-panel" aria-label="Create Survey">
+        
+        <!-- Metadata Info Form -->
+        <div class="glass-card" style="margin-bottom:1.5rem">
+          <div class="manual-creator-form">
+            <div class="form-group">
+              <label for="creator-title">Survey Title</label>
+              <input type="text" id="creator-title" class="form-control" placeholder="e.g., Faculty Instructional Assessment (First Semester AY 2025-2026)">
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label for="creator-desc">Short Description</label>
+              <textarea id="creator-desc" class="form-control" placeholder="e.g., Help evaluate instructional design, reference accessibility, and faculty learning pace."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="creator-container">
+          <!-- AI Prompt Generator Panel -->
+          <div class="glass-card ai-generator-panel">
+            <div class="ai-decorator-glow"></div>
+            <h3 style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.5rem">
+              <i class="ri-sparkles-line" style="color:var(--accent-primary)"></i> AI Prompt Architect
+            </h3>
+            <p style="font-size:0.8rem; color:var(--text-secondary); line-height:1.4; margin-bottom:1.25rem">
+              Describe your target academic course or objective. SurvAI will automatically outline optimized question formats.
+            </p>
+
+            <div class="form-group">
+              <label for="ai-prompt-input">What learning objective is being assessed?</label>
+              <textarea id="ai-prompt-input" class="form-control" rows="4" placeholder="e.g., Student feedback evaluating instructor lecture pacing and reference clarity in Engineering Mechanics."></textarea>
+            </div>
+
+            <button class="btn btn-ai" onclick="generateAIQuestions()" style="width:100%; justify-content:center">
+              <i class="ri-wand-line"></i> Generate Questions
+            </button>
+
+            <!-- Generation Visual Feedback -->
+            <div class="ai-progress-bar" id="ai-generation-progress">
+              <div class="ai-progress-bar-inner"></div>
+            </div>
+
+            <div class="ai-steps">
+              <div class="ai-step" id="step-1">
+                <i class="ri-checkbox-blank-circle-line"></i>
+                <span>Analyzing course learning outcomes...</span>
+              </div>
+              <div class="ai-step" id="step-2">
+                <i class="ri-checkbox-blank-circle-line"></i>
+                <span>Validating CHED curriculum standards...</span>
+              </div>
+              <div class="ai-step" id="step-3">
+                <i class="ri-checkbox-blank-circle-line"></i>
+                <span>Optimizing academic metric scales...</span>
+              </div>
+              <div class="ai-step" id="step-4">
+                <i class="ri-checkbox-blank-circle-line"></i>
+                <span>Compiling institutional assessment template...</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Manual Questions Checklist Builder Workspace -->
+          <div class="glass-card builder-panel">
+            <div class="chart-header" style="margin-bottom:0.75rem">
+              <h3 class="chart-title">Survey Questions</h3>
+              <button class="btn btn-secondary" onclick="openAddQuestionModal()" style="padding:0.4rem 0.8rem; font-size:0.8rem">
+                <i class="ri-add-line"></i> Add Custom
+              </button>
+            </div>
+
+            <!-- List containing questions -->
+            <div id="creator-questions-list" class="question-list">
+              <!-- Dynamic -->
+            </div>
+
+            <!-- Save options -->
+            <div class="creator-save-row">
+              <button class="btn btn-secondary" onclick="navigateTo('surveys')">Cancel</button>
+              <button class="btn btn-primary" onclick="saveCompleteSurvey()">
+                <i class="ri-save-line"></i> Publish Survey
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- PAGE: Analytics Insights Panels -->
+      <section id="analytics-panel" class="page-panel" aria-label="Analytics">
+        
+        <div class="glass-card" style="margin-bottom:1.5rem">
+        <div class="analytics-header-row">
+            <div>
+              <h2 id="analytics-title">Analytics</h2>
+              <p id="analytics-desc" style="color:var(--text-secondary); font-size:0.9rem; margin-top:0.25rem"></p>
+            </div>
+            
+            <!-- Survey Dropdown Switcher -->
+            <div class="form-group analytics-select-wrap">
+              <label for="analytics-survey-select" style="font-size:0.75rem; text-transform:uppercase">Select Survey Profile</label>
+              <select id="analytics-survey-select" class="form-control" style="padding:0.5rem 0.75rem; font-weight:600">
+                <!-- Dynamic -->
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- No Data State placeholder -->
+        <div id="analytics-no-data" class="glass-card" style="display:none; text-align:center; padding:5rem 2rem;">
+          <i class="ri-bar-chart-box-line" style="font-size:3rem; color:var(--text-muted); display:block; margin-bottom:1rem;"></i>
+          <h3>No Surveys Configured</h3>
+          <p style="color:var(--text-secondary)">Please navigate to the creator tab to build surveys and submit replies.</p>
+        </div>
+
+        <div id="analytics-content-wrap">
+          <!-- Quick metrics summary cards -->
+          <div class="analytics-stats-grid">
+            <div class="glass-card stat-card" style="background-color: var(--bg-secondary)">
+              <div class="stat-icon primary"><i class="ri-group-line"></i></div>
+              <div class="stat-details">
+                <span class="stat-label">Total Answers Received</span>
+                <span class="stat-value" id="analytics-count">0</span>
+              </div>
+            </div>
+
+            <!-- Specific Analytics timeline chart wrapper -->
+            <div class="glass-card">
+              <h4 style="font-size:0.85rem; text-transform:uppercase; color:var(--text-muted); margin-bottom:0.75rem">Response Trends</h4>
+              <div id="analytics-timeline-container" style="height:100px" class="chart-wrapper"></div>
+            </div>
+          </div>
+
+          <!-- Multi-dimensional tabs selector (Breakdown, AI insights) -->
+          <div class="analytics-two-col">
+            <!-- Left Side: Answer breakdowns -->
+            <div>
+              <h3 style="margin-bottom:1rem">Question Breakdowns</h3>
+              <div id="analytics-questions-breakdown">
+                <!-- Dynamic cards with SVG drawings inside -->
+              </div>
+            </div>
+
+            <!-- Right Side: AI Sentiment Insights -->
+            <div id="ai-insights-tab">
+              <h3 style="margin-bottom:1rem; display:flex; align-items:center; gap:0.5rem">
+                <i class="ri-sparkles-line" style="color:var(--accent-primary)"></i> AI Curriculum Analyzer
+              </h3>
+              <div class="glass-card" id="ai-insights-body" style="background: linear-gradient(180deg, var(--bg-card) 0%, rgba(163,29,29,0.04) 100%)">
+                <!-- Dynamic text and sentiment bars inside -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- PAGE: Take/Submit Survey (Form Interface) -->
+      <section id="take-survey-panel" class="page-panel" aria-label="Take Survey">
+        <div class="survey-card-container">
+          
+          <div id="take-survey-container">
+            <!-- Dynamic layout built on target survey ID -->
+          </div>
+
+          <div style="text-align:center; margin-top:1.5rem">
+            <button class="btn btn-secondary" onclick="navigateTo('surveys')">
+              <i class="ri-arrow-left-line"></i> Back to Surveys List
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE: Response Management -->
+      <section id="responses-panel" class="page-panel" aria-label="Response Management">
+        <div class="response-stats-grid">
+          <div class="glass-card response-stat-card">
+            <div class="stat-icon-corner crimson"><i class="ri-clipboard-line"></i></div>
+            <div class="stat-label">Surveys Assigned</div>
+            <div class="stat-value" id="resp-stat-assigned">0</div>
+            <div class="stat-sub">This semester</div>
+          </div>
+          <div class="glass-card response-stat-card" style="border: 1px solid hsla(348, 83%, 47%, 0.15)">
+            <div class="stat-icon-corner green"><i class="ri-checkbox-circle-line"></i></div>
+            <div class="stat-label">Completed</div>
+            <div class="stat-value" id="resp-stat-completed">0</div>
+            <div class="stat-sub" id="resp-stat-completion-rate">0% completion rate</div>
+          </div>
+          <div class="glass-card response-stat-card">
+            <div class="stat-icon-corner orange"><i class="ri-time-line"></i></div>
+            <div class="stat-label">Pending</div>
+            <div class="stat-value" id="resp-stat-pending">0</div>
+            <div class="stat-sub">Action required</div>
+          </div>
+        </div>
+        <div class="glass-card" style="margin-bottom: 1.5rem">
+          <h3 class="response-section-title">Surveys Awaiting Your Response</h3>
+          <p class="response-section-sub">Please complete these before their deadlines.</p>
+          <div id="pending-surveys-list"></div>
+        </div>
+        <div class="glass-card">
+          <h3 class="response-section-title">Completed Surveys</h3>
+          <div id="completed-surveys-list"></div>
+        </div>
+      </section>
+
+      <!-- PAGE: Settings Configuration Manager -->
+      <section id="settings-panel" class="page-panel" aria-label="Settings">
+        <div class="settings-container">
+          <!-- Settings Sidebar / Tab switcher -->
+          <div class="glass-card settings-nav-card">
+            <ul class="settings-tabs">
+              <li class="settings-tab-item active" data-tab="profile">
+                <a><i class="ri-user-3-line"></i> Profile Settings</a>
+              </li>
+              <li class="settings-tab-item" data-tab="notifications">
+                <a><i class="ri-notification-3-line"></i> Notifications</a>
+              </li>
+              <li class="settings-tab-item" data-tab="appearance">
+                <a><i class="ri-palette-line"></i> Appearance</a>
+              </li>
+              <li class="settings-tab-item" data-tab="security">
+                <a><i class="ri-shield-keyhole-line"></i> Security & Session</a>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Settings Tab Content Area -->
+          <div class="glass-card settings-content-card">
+            
+            <!-- TAB: Profile -->
+            <div id="settings-tab-profile" class="settings-tab-content active">
+              <h3 class="settings-title">Profile Information</h3>
+              <p class="settings-subtitle">Manage your public account profiles and institutional identities.</p>
+              
+              <div class="profile-avatar-row">
+                <div class="profile-avatar-upload">
+                  <div class="avatar-large" id="settings-avatar-preview">BD</div>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="changeAvatarInitials()">Change Initials</button>
+                </div>
+              </div>
+
+              <form id="settings-profile-form" onsubmit="event.preventDefault(); saveProfileSettings();">
+            <div class="grid-2col">
+                  <div class="form-group" style="margin-bottom:0">
+                    <label for="settings-fullname">Full Name</label>
+                    <input type="text" id="settings-fullname" class="form-control" required>
+                  </div>
+                  <div class="form-group" style="margin-bottom:0">
+                    <label for="settings-role">Academic/System Role</label>
+                    <input type="text" id="settings-role" class="form-control" required>
+                  </div>
+                </div>
+
+                <div class="grid-2col">
+                  <div class="form-group" style="margin-bottom:0">
+                    <label for="settings-institution">Institution / University</label>
+                    <input type="text" id="settings-institution" class="form-control" readonly>
+                  </div>
+                  <div class="form-group" style="margin-bottom:0">
+                    <label for="settings-email">Email Address</label>
+                    <input type="email" id="settings-email" class="form-control" required>
+                  </div>
+                </div>
+
+                <div class="settings-actions">
+                  <button type="button" class="btn btn-secondary" onclick="navigateTo('dashboard')">Cancel</button>
+                  <button type="submit" class="btn btn-primary"><i class="ri-save-line"></i> Save Profile</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- TAB: Notifications -->
+            <div id="settings-tab-notifications" class="settings-tab-content">
+              <h3 class="settings-title">Notification Channels</h3>
+              <p class="settings-subtitle">Configure when and how you receive alerts for system evaluations.</p>
+              
+              <div class="settings-card-list">
+                <div class="settings-option-card">
+                  <div class="option-details">
+                    <h4>Email Notifications</h4>
+                    <p>Receive immediate digest forms upon CSAT evaluation completions.</p>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="settings-notif-email" checked>
+                    <span class="slider round"></span>
+                  </label>
+                </div>
+
+                <div class="settings-option-card">
+                  <div class="option-details">
+                    <h4>In-App Notifications</h4>
+                    <p>Show toast notifications and dashboard alerts inside this browser session.</p>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="settings-notif-inapp" checked>
+                    <span class="slider round"></span>
+                  </label>
+                </div>
+
+                <div class="settings-option-card">
+                  <div class="option-details">
+                    <h4>Weekly Academic Report Digests</h4>
+                    <p>Receive comprehensive faculty course performance reports every Friday.</p>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="settings-notif-weekly" checked>
+                    <span class="slider round"></span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="settings-actions">
+                <button type="button" class="btn btn-secondary" onclick="navigateTo('dashboard')">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveNotificationSettings()"><i class="ri-save-line"></i> Save Preferences</button>
+              </div>
+            </div>
+
+            <!-- TAB: Appearance -->
+            <div id="settings-tab-appearance" class="settings-tab-content">
+              <h3 class="settings-title">Portal Interface Theme</h3>
+              <p class="settings-subtitle">Tailor the visual branding assets, base fonts, and layouts.</p>
+              
+              <div class="settings-form-group">
+                <label>System Theme Selection</label>
+                <div class="theme-picker-grid">
+                  <button type="button" class="theme-box light-box" id="theme-btn-light" onclick="setPortalTheme('light')">
+                    <i class="ri-sun-line"></i> Light Mode
+                  </button>
+                  <button type="button" class="theme-box dark-box" id="theme-btn-dark" onclick="setPortalTheme('dark')">
+                    <i class="ri-moon-line"></i> Dark Mode
+                  </button>
+                </div>
+              </div>
+
+              <div class="settings-form-group" style="margin-top: 1.5rem">
+                <label>Primary Brand Colors</label>
+                <div class="color-palette-grid">
+                  <button type="button" class="color-picker-btn color-crimson" data-color="crimson" onclick="setAccentColor('crimson')" title="UNC Crimson"></button>
+                  <button type="button" class="color-picker-btn color-blue" data-color="blue" onclick="setAccentColor('blue')" title="Ocean Blue"></button>
+                  <button type="button" class="color-picker-btn color-emerald" data-color="emerald" onclick="setAccentColor('emerald')" title="Forest Green"></button>
+                  <button type="button" class="color-picker-btn color-violet" data-color="violet" onclick="setAccentColor('violet')" title="Deep Violet"></button>
+                </div>
+              </div>
+
+              <div class="settings-form-group" style="margin-top: 1.5rem">
+                <label for="settings-font-size">Base Typography Scale</label>
+                <select id="settings-font-size" class="form-control dropdown-select" onchange="setFontSizeScale(this.value)">
+                  <option value="small">Small (Default Compact)</option>
+                  <option value="medium">Medium (Standard Readable)</option>
+                  <option value="large">Large (High Accessibility)</option>
+                </select>
+              </div>
+
+              <div class="settings-actions" style="margin-top: 2rem">
+                <button type="button" class="btn btn-secondary" onclick="navigateTo('dashboard')">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveAppearanceSettings()"><i class="ri-save-line"></i> Save Theme</button>
+              </div>
+            </div>
+
+            <!-- TAB: Security -->
+            <div id="settings-tab-security" class="settings-tab-content">
+              <h3 class="settings-title">Security & Sessions</h3>
+              <p class="settings-subtitle">Manage login passwords and track active authorization sessions.</p>
+              
+              <form id="settings-security-form" onsubmit="event.preventDefault(); saveSecuritySettings();">
+                <div class="form-group">
+                  <label for="settings-pass-current">Current Password</label>
+                  <input type="password" id="settings-pass-current" class="form-control" placeholder="••••••••" required>
+                </div>
+                <div class="grid-2col">
+                  <div class="form-group" style="margin-bottom:0">
+                    <label for="settings-pass-new">New Password</label>
+                    <input type="password" id="settings-pass-new" class="form-control" placeholder="Min. 8 characters" required>
+                  </div>
+                  <div class="form-group" style="margin-bottom:0">
+                    <label for="settings-pass-confirm">Confirm Password</label>
+                    <input type="password" id="settings-pass-confirm" class="form-control" placeholder="Retype password" required>
+                  </div>
+                </div>
+
+                <div class="settings-session-log">
+                  <h4 style="font-size:0.8rem; text-transform:uppercase; color:var(--text-muted); margin-bottom:0.75rem">Active Browser Sessions</h4>
+                  <div class="session-log-item">
+                    <div class="session-icon"><i class="ri-computer-line"></i></div>
+                    <div class="session-details">
+                      <span class="session-meta">Chrome on Windows (Current Session)</span>
+                      <span class="session-ip">IP Address: 192.168.1.12 &bull; Naga City, Philippines</span>
+                    </div>
+                    <span class="status-badge active"><i class="ri-checkbox-blank-circle-fill" style="font-size:6px"></i> Active</span>
+                  </div>
+                </div>
+
+                <div class="settings-actions" style="margin-top: 1.5rem">
+                  <button type="button" class="btn btn-secondary" onclick="navigateTo('dashboard')">Cancel</button>
+                  <button type="submit" class="btn btn-primary"><i class="ri-key-line"></i> Change Password</button>
+                </div>
+              </form>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL OVERLAYS PORTALS -->
+  <div class="modal-overlay" id="modal-overlay">
+    
+    <!-- Modal A: Add/Edit Custom Question -->
+    <div class="modal-container" id="question-modal" style="display:none">
+      <div class="modal-header">
+        <h3 id="question-modal-title">Add Custom Question</h3>
+        <button class="btn btn-secondary btn-icon" onclick="closeModal()" style="border:none; background:none"><i class="ri-close-line" style="font-size:1.4rem"></i></button>
+      </div>
+      
+      <div class="modal-body">
+        <input type="hidden" id="question-editing-index" value="-1">
+        
+        <div class="form-group">
+          <label for="modal-question-text">Question Prompt</label>
+          <input type="text" id="modal-question-text" class="form-control" placeholder="e.g., How would you rate the clarity of course explanations?">
+        </div>
+
+        <input type="hidden" id="modal-question-type" value="rating">
+        <div class="form-group">
+          <label style="margin-bottom: 0.5rem; display: block; font-weight:600;">Selection Type</label>
+          <div class="type-picker-grid" id="modal-type-picker-grid">
+            <div class="type-picker-card selected" data-type="rating">
+              <i class="ri-star-line"></i>
+              <span>Stars Rating</span>
+            </div>
+            <div class="type-picker-card" data-type="scale">
+              <i class="ri-number-5"></i>
+              <span>Rating Scale</span>
+            </div>
+            <div class="type-picker-card" data-type="yesno">
+              <i class="ri-toggle-line"></i>
+              <span>Yes / No</span>
+            </div>
+            <div class="type-picker-card" data-type="choice">
+              <i class="ri-radio-button-line"></i>
+              <span>Multiple Choice</span>
+            </div>
+            <div class="type-picker-card" data-type="checkbox">
+              <i class="ri-checkbox-line"></i>
+              <span>Checkbox Grid</span>
+            </div>
+            <div class="type-picker-card" data-type="dropdown">
+              <i class="ri-arrow-down-s-line"></i>
+              <span>Dropdown</span>
+            </div>
+            <div class="type-picker-card" data-type="text">
+              <i class="ri-text-input"></i>
+              <span>Short Answer</span>
+            </div>
+            <div class="type-picker-card" data-type="paragraph">
+              <i class="ri-align-left"></i>
+              <span>Paragraph</span>
+            </div>
+            <div class="type-picker-card" data-type="linear">
+              <i class="ri-line-chart-line"></i>
+              <span>Linear Scale</span>
+            </div>
+            <div class="type-picker-card" data-type="likert">
+              <i class="ri-survey-line"></i>
+              <span>Likert Scale</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scale Configuration fields -->
+        <div id="scale-config-fields" style="display:none; border:1px solid var(--border-color); padding:1rem; border-radius:var(--radius-md); background-color:var(--bg-secondary); margin-bottom:1.25rem">
+          <h4 style="font-size:0.85rem; text-transform:uppercase; color:var(--text-muted); margin-bottom:0.75rem">Scale Ranges</h4>
+          <div class="grid-2col">
+            <div class="form-group" style="margin-bottom:0">
+              <label for="modal-scale-min">Minimum Value</label>
+              <input type="number" id="modal-scale-min" class="form-control" value="1" min="0" max="1">
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label for="modal-scale-max">Maximum Value</label>
+              <input type="number" id="modal-scale-max" class="form-control" value="10" min="2" max="10">
+            </div>
+          </div>
+          
+          <div class="grid-2col" style="margin-bottom:0">
+            <div class="form-group" style="margin-bottom:0">
+              <label for="modal-label-min">Low Value Label</label>
+              <input type="text" id="modal-label-min" class="form-control" placeholder="e.g., Unhelpful">
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label for="modal-label-max">High Value Label</label>
+              <input type="text" id="modal-label-max" class="form-control" placeholder="e.g., Exceptional">
+            </div>
+          </div>
+        </div>
+
+        <!-- Multiple Choice Configuration fields -->
+        <div id="choices-config-fields" style="display:none; border:1px solid var(--border-color); padding:1rem; border-radius:var(--radius-md); background-color:var(--bg-secondary); margin-bottom:1.25rem">
+          <div class="form-group" style="margin-bottom:0">
+            <label for="modal-choices">Comma-Separated Options</label>
+            <textarea id="modal-choices" class="form-control" rows="3" placeholder="Option A, Option B, Option C"></textarea>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top: 1.5rem;">
+          <label style="margin-bottom: 0.5rem; display: block; font-weight:600;">Interactive Preview</label>
+          <div id="modal-question-preview" class="question-preview-box" style="padding: 1.25rem; border: 2px dashed var(--border-color); border-radius: var(--radius-md); background: var(--bg-secondary); min-height: 80px;">
+            <!-- Dynamic dynamic preview -->
+          </div>
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveQuestionModal()">Save Question</button>
+      </div>
+    </div>
+
+    <!-- Modal B: Share Link Generator -->
+    <div class="modal-container" id="share-modal" style="display:none">
+      <div class="modal-header">
+        <h3>Share Survey</h3>
+        <button class="btn btn-secondary btn-icon" onclick="closeModal()" style="border:none; background:none"><i class="ri-close-line" style="font-size:1.4rem"></i></button>
+      </div>
+      
+      <div class="modal-body">
+        <h4 id="share-survey-title" style="margin-bottom:0.5rem">Survey Title</h4>
+        <p style="font-size:0.8rem; color:var(--text-secondary); line-height:1.4">
+          Copy this responsive preview link to open the questionnaire form and test submitting responses locally.
+        </p>
+
+        <div class="share-container">
+          <div class="share-input-wrap">
+            <input type="text" id="share-survey-link" class="form-control" readonly>
+          </div>
+          <button class="btn btn-primary" onclick="copyShareLink()">
+            <i class="ri-file-copy-line"></i> Copy Link
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal()" style="width:100%">Done</button>
+      </div>
+    </div>
+
+    <!-- Modal C: Logout Confirmation -->
+    <div class="modal-container" id="logout-modal" style="display:none">
+      <div class="modal-header">
+        <h3 style="color:var(--color-danger); display:flex; align-items:center; gap:0.5rem;"><i class="ri-error-warning-line"></i> Confirm Logout</h3>
+        <button class="btn btn-secondary btn-icon" onclick="closeModal()" style="border:none; background:none"><i class="ri-close-line" style="font-size:1.4rem"></i></button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.95rem; line-height:1.5; color:var(--text-secondary)">
+          Are you sure you want to log out of SurvAI? This will clear your current local session data and return you to the login screen.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-danger" onclick="confirmLogout()">Yes, Logout</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER PORTAL -->
+  <div id="toast-notification-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Core Javascript Application Logic -->
+  <script src="app.js"></script>
+
+</body>
+</html>
